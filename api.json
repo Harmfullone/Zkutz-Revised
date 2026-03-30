@@ -1,0 +1,219 @@
+{
+			"name": "Auth service",
+			"item": [
+				{
+					"name": "Auth register",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"email\": \"tesyt@gmail.com\",\r\n    \"mobile_number\": \"+917382011668\",\r\n    \"user_role\": \"user\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{url}}/auth/register",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"auth",
+								"register"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "login Otp sender",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"username\": \"mycreations2015@gmail.com\",\r\n    \"user_role\": \"user\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{url}}/auth/login-step-1",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"auth",
+								"login-step-1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "login Otp validate",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"username\": \"mycreations2015@gmail.com\",\r\n    \"otp_value\": \"346258\",\r\n    \"isLoginMethodEmail\": true\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{url}}/auth/login-step-2",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"auth",
+								"login-step-2"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "validate email",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"email\": \"mycreations2015@gmail.com\",\r\n    \"otp\": \"808901\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{url}}/auth/verify-email",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"auth",
+								"verify-email"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "generate email otp",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"email\": \"mycreations2015@gmail.com\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{url}}/auth/generate-email-otp",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"auth",
+								"generate-email-otp"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "generate mobile otp",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"mobile_number\": \"+919381749159\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{url}}/auth/generate-mobile-otp",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"auth",
+								"generate-mobile-otp"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "validate mobile",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"mobile_number\": \"+919381749159\",\r\n    \"otp\": \"211503\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{url}}/auth/verify-mobile",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"auth",
+								"verify-mobile"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "check session",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{url}}/check-session",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"check-session"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
