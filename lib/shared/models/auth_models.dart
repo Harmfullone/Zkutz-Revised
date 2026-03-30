@@ -1,0 +1,168 @@
+import 'package:equatable/equatable.dart';
+
+class AuthResponse extends Equatable {
+  final bool success;
+  final String message;
+  final dynamic data;
+  final String? token;
+  final dynamic userId; // Added to handle registration response structure
+
+  const AuthResponse({
+    required this.success,
+    required this.message,
+    this.data,
+    this.token,
+    this.userId,
+  });
+
+  factory AuthResponse.fromJson(Map<String, dynamic> json) {
+    // Handle different response structures
+    String messageText = '';
+    bool isSuccess = false;
+
+    // Check for nested message structure: { "message": { "message": "..." } }
+    if (json['message'] is Map<String, dynamic>) {
+      final messageObj = json['message'] as Map<String, dynamic>;
+      messageText = messageObj['message'] ?? messageObj.toString();
+      isSuccess =
+          true; // If we get a response with nested message, assume success
+    }
+    // Handle direct message: { "message": "..." }
+    else if (json['message'] is String) {
+      messageText = json['message'] as String;
+      isSuccess =
+          json['success'] ??
+          true; // Default to true if success field is missing
+    }
+    // Handle success field explicitly
+    else {
+      messageText = json['message']?.toString() ?? '';
+      isSuccess = json['success'] ?? false;
+    }
+
+    return AuthResponse(
+      success: isSuccess,
+      message: messageText,
+      data: json['data'],
+      token: json['token'],
+      userId: json['userId'], // Extract userId from registration response
+    );
+  }
+
+  @override
+  List<Object?> get props => [success, message, data, token, userId];
+}
+
+class RegisterRequest extends Equatable {
+  final String email;
+  final String mobileNumber;
+  final String userRole;
+
+  const RegisterRequest({
+    required this.email,
+    required this.mobileNumber,
+    this.userRole = 'merchant',
+  });
+
+  Map<String, dynamic> toJson() {
+    return {
+      'email': email,
+      'mobile_number': mobileNumber,
+      'user_role': userRole,
+    };
+  }
+
+  @override
+  List<Object?> get props => [email, mobileNumber, userRole];
+}
+
+class LoginStep1Request extends Equatable {
+  final String username;
+  final String userRole;
+
+  const LoginStep1Request({required this.username, this.userRole = 'merchant'});
+
+  Map<String, dynamic> toJson() {
+    return {'username': username, 'user_role': userRole};
+  }
+
+  @override
+  List<Object?> get props => [username, userRole];
+}
+
+class LoginStep2Request extends Equatable {
+  final String username;
+  final String otpValue;
+  final bool isLoginMethodEmail;
+
+  const LoginStep2Request({
+    required this.username,
+    required this.otpValue,
+    required this.isLoginMethodEmail,
+  });
+
+  Map<String, dynamic> toJson() {
+    return {
+      'username': username,
+      'otp_value': otpValue,
+      'isLoginMethodEmail': isLoginMethodEmail,
+    };
+  }
+
+  @override
+  List<Object?> get props => [username, otpValue, isLoginMethodEmail];
+}
+
+class VerifyEmailRequest extends Equatable {
+  final String email;
+  final String otp;
+
+  const VerifyEmailRequest({required this.email, required this.otp});
+
+  Map<String, dynamic> toJson() {
+    return {'email': email, 'otp': otp};
+  }
+
+  @override
+  List<Object?> get props => [email, otp];
+}
+
+class VerifyMobileRequest extends Equatable {
+  final String mobileNumber;
+  final String otp;
+
+  const VerifyMobileRequest({required this.mobileNumber, required this.otp});
+
+  Map<String, dynamic> toJson() {
+    return {'mobile_number': mobileNumber, 'otp': otp};
+  }
+
+  @override
+  List<Object?> get props => [mobileNumber, otp];
+}
+
+class GenerateEmailOtpRequest extends Equatable {
+  final String email;
+
+  const GenerateEmailOtpRequest({required this.email});
+
+  Map<String, dynamic> toJson() {
+    return {'email': email};
+  }
+
+  @override
+  List<Object?> get props => [email];
+}
+
+class GenerateMobileOtpRequest extends Equatable {
+  final String mobileNumber;
+
+  const GenerateMobileOtpRequest({required this.mobileNumber});
+
+  Map<String, dynamic> toJson() {
+    return {'mobile_number': mobileNumber};
+  }
+
+  @override
+  List<Object?> get props => [mobileNumber];
+}
