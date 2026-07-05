@@ -51,9 +51,28 @@ class BuildShopsCard extends StatelessWidget {
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(12.r),
-                  child: shop?.profileImage != null
-                      ? Image.network(
-                          shop!.profileImage!,
+                  // child: shop?.profileImage != null
+                  //     ? Image.network(
+                  //         shop!.profileImage!,
+                  //         fit: BoxFit.cover,
+                  //         errorBuilder: (context, error, stackTrace) {
+                  //           return Image.asset(
+                  //             'assets/images/barber.png',
+                  //             fit: BoxFit.cover,
+                  //           );
+                  //         },
+                  //       )
+                  //     : Image.asset(
+                  //         'assets/images/barber.png',
+                  //         fit: BoxFit.cover,
+                  //       ),
+                  child: () {
+                    final imageUrl = shop?.profileImage;
+                    if (imageUrl != null && imageUrl.isNotEmpty) {
+                      // Check if it's a local asset (starts with 'assets/')
+                      if (imageUrl.startsWith('assets/')) {
+                        return Image.asset(
+                          imageUrl,
                           fit: BoxFit.cover,
                           errorBuilder: (context, error, stackTrace) {
                             return Image.asset(
@@ -61,11 +80,26 @@ class BuildShopsCard extends StatelessWidget {
                               fit: BoxFit.cover,
                             );
                           },
-                        )
-                      : Image.asset(
-                          'assets/images/barber.png',
+                        );
+                      } else {
+                        return Image.network(
+                          imageUrl,
                           fit: BoxFit.cover,
-                        ),
+                          errorBuilder: (context, error, stackTrace) {
+                            return Image.asset(
+                              'assets/images/barber.png',
+                              fit: BoxFit.cover,
+                            );
+                          },
+                        );
+                      }
+                    } else {
+                      return Image.asset(
+                        'assets/images/barber.png',
+                        fit: BoxFit.cover,
+                      );
+                    }
+                  }(),
                 ),
               ),
               SizedBox(width: 10.w),

@@ -24,6 +24,15 @@ class CustomTextfield extends StatelessWidget {
     this.inputFormatters,
   });
 
+  // ✅ Safe text style – ensures fontSize > 0
+  TextStyle _safeTextStyle(TextStyle style) {
+    final fontSize = style.fontSize;
+    if (fontSize != null && fontSize <= 0) {
+      return style.copyWith(fontSize: 14.0);
+    }
+    return style;
+  }
+
   @override
   Widget build(BuildContext context) {
     return SizedBox(
@@ -38,7 +47,8 @@ class CustomTextfield extends StatelessWidget {
               validator: validator,
               decoration: _buildDecoration(),
               cursorColor: Colors.white,
-              style: normalTextStyle,
+              // style: normalTextStyle,
+              style: _safeTextStyle(normalTextStyle),
             )
           : TextField(
               controller: controller,
@@ -48,7 +58,8 @@ class CustomTextfield extends StatelessWidget {
               inputFormatters: inputFormatters,
               decoration: _buildDecoration(),
               cursorColor: Colors.white,
-              style: normalTextStyle,
+              // style: normalTextStyle,
+              style: _safeTextStyle(normalTextStyle),
             ),
     );
   }

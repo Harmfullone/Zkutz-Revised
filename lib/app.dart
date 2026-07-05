@@ -40,23 +40,29 @@ class MyApp extends StatelessWidget {
         minTextAdapt: true,
         splitScreenMode: true,
         builder: (context, child) {
-          return MaterialApp(
-            title: 'zkutz',
-            theme: appTheme,
-            home: BlocBuilder<AuthBloc, AuthState>(
-              builder: (context, state) {
-                if (state is AuthLoading) {
-                  return const Scaffold(
-                    body: Center(child: CircularProgressIndicator()),
-                  );
-                } else if (state is AuthLoggedIn || state is AuthSessionValid) {
-                  return const MainNavigationScreen();
-                } else {
-                  return const EnhancedLoginPage();
-                }
-              },
+          return Builder(
+            builder: (context) => MaterialApp(
+              title: 'zkutz',
+              theme: appTheme,
+              home: BlocBuilder<AuthBloc, AuthState>(
+                builder: (context, state) {
+                  if (state is AuthLoading) {
+                    return const Scaffold(
+                      body: Center(child: CircularProgressIndicator()),
+                    );
+                  } else if (state is AuthLoggedIn ||
+                      state is AuthSessionValid) {
+                    return const MainNavigationScreen();
+                  } else if (state is AuthOnboardingRequired) {
+                    // Fallback – agar koi aur screen se aaya to home pe bhej do
+                    return const MainNavigationScreen();
+                  } else {
+                    return const EnhancedLoginPage();
+                  }
+                },
+              ),
+              debugShowCheckedModeBanner: false,
             ),
-            debugShowCheckedModeBanner: false,
           );
         },
       ),

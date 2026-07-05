@@ -70,9 +70,7 @@
 // }
 
 import 'package:bloc/bloc.dart';
-import 'package:dio/dio.dart';
 import 'package:equatable/equatable.dart';
-import 'package:zkutz_customer/config/logger.dart';
 import 'package:zkutz_customer/shared/models/user_model.dart';
 import 'package:zkutz_customer/shared/services/shared_prefs_service.dart';
 import 'package:zkutz_customer/modules/profile/data/profile_repo.dart';

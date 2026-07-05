@@ -5,6 +5,7 @@ import 'package:zkutz_customer/modules/auth/data/repositories/auth_repository.da
 import 'package:zkutz_customer/shared/models/auth_models.dart';
 import 'package:zkutz_customer/shared/models/user_model.dart';
 import 'package:zkutz_customer/config/logger.dart';
+import 'package:zkutz_customer/shared/services/shared_prefs_service.dart';
 
 part 'auth_event.dart';
 part 'auth_state.dart';
@@ -138,13 +139,18 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         AppLogger.info('Login step 2 successful, getting current user...');
         final user = _authRepository.getCurrentUser();
         if (user != null) {
-          AppLogger.info('User found, emitting AuthLoggedIn: ${user.email}');
-          emit(AuthLoggedIn(user: user));
+          // ✅ CRITICAL: Check onboarding flag before emitting
+          final hasSeenOnboarding = SharedPrefsService.hasSeenOnboarding();
+          if (!hasSeenOnboarding) {
+            AppLogger.info('First login – showing onboarding');
+            emit(AuthOnboardingRequired(user: user)); // ✅ Emit this
+          } else {
+            AppLogger.info('Onboarding already seen – go to home');
+            emit(AuthLoggedIn(user: user));
+          }
         } else {
-          AppLogger.error(
-            'User not found in local storage after successful login',
-          );
-          emit(AuthSuccess(message: response.message));
+          AppLogger.error('User not found after login');
+          emit(AuthError(message: 'Failed to load user data'));
         }
       } else {
         AppLogger.error('Login step 2 failed: ${response.message}');

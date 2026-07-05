@@ -5,6 +5,7 @@ import 'package:zkutz_customer/modules/bookings/bloc/booking_bloc.dart';
 import 'package:zkutz_customer/modules/bookings/data/booking_repo.dart';
 import 'package:zkutz_customer/modules/home/presentation/pages/home_screen.dart';
 import 'package:zkutz_customer/modules/bookings/presentation/pages/bookings_screen.dart';
+import 'package:zkutz_customer/modules/onboarding/presentation/pages/onboarding_screen.dart';
 import 'package:zkutz_customer/modules/wishlist/presentation/pages/wishlist_screen.dart';
 import 'package:zkutz_customer/modules/profile/presentation/pages/profile_screen.dart';
 import 'package:zkutz_customer/modules/home/widgets/bottom_navbar.dart';
@@ -57,6 +58,31 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
     _bookingBloc = BookingBloc(bookingRepo: sl<BookingRepo>());
     loadData();
+
+    // Check if onboarding needs to be shown
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkAndShowOnboarding();
+    });
+  }
+
+  static bool _onboardingShown = false;
+
+  void _checkAndShowOnboarding() async {
+    if (_onboardingShown) return;
+    final hasSeen = SharedPrefsService.hasSeenOnboarding();
+    if (!hasSeen) {
+      _onboardingShown = true;
+      final user = SharedPrefsService.getUser();
+      if (user != null) {
+        await showDialog(
+          context: context,
+          barrierDismissible: false,
+          barrierColor: Colors.transparent,
+          builder: (_) => OnboardingDialog(user: user),
+        );
+      }
+      _onboardingShown = false;
+    }
   }
 
   Future<void> loadData() async {

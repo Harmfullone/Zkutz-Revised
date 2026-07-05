@@ -7,6 +7,7 @@ class AppColors {
   static const Color customCardBackgroundColor = Color(
     0xFF201F1F,
   ); // Card background
+  static const Color conBgColor = Color(0xFFD9D9D9); // Container background
 
   static const Color greyTextColor = Color(
     0xFF8F8F8F,

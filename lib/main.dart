@@ -2,16 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:zkutz_customer/config/injection.dart';
 import 'package:zkutz_customer/config/logger.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:zkutz_customer/shared/services/shared_prefs_service.dart';
 import 'app.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await SharedPrefsService.init();
 
   try {
     // Initialize dependencies
     await setupDependencyInjection();
     AppLogger.info('Dependencies initialized successfully');
-    
+
     runApp(const MyApp());
   } catch (e, stackTrace) {
     AppLogger.fatal('Failed to initialize app', e, stackTrace);
@@ -43,15 +45,16 @@ class ErrorApp extends StatelessWidget {
       ),
     );
   }
-void main() async{
-  WidgetsFlutterBinding.ensureInitialized();
-  await GoogleFonts.pendingFonts([
-    GoogleFonts.urbanist(fontWeight: FontWeight.w400),
-    GoogleFonts.urbanist(fontWeight: FontWeight.w500),
-    GoogleFonts.urbanist(fontWeight: FontWeight.w600),
-    GoogleFonts.urbanist(fontWeight: FontWeight.w700),
-  ]);
 
-  runApp(const MyApp());
-}
+  void main() async {
+    WidgetsFlutterBinding.ensureInitialized();
+    await GoogleFonts.pendingFonts([
+      GoogleFonts.urbanist(fontWeight: FontWeight.w400),
+      GoogleFonts.urbanist(fontWeight: FontWeight.w500),
+      GoogleFonts.urbanist(fontWeight: FontWeight.w600),
+      GoogleFonts.urbanist(fontWeight: FontWeight.w700),
+    ]);
+
+    runApp(const MyApp());
+  }
 }

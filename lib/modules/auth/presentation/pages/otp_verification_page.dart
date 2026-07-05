@@ -72,6 +72,17 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
                 backgroundColor: AppColors.rejected,
               ),
             );
+          } else if (state is AuthOnboardingRequired) {
+            // ✅ Navigate to onboarding
+            AppLogger.info(
+              '🎯 Onboarding required – navigating from home screen',
+            );
+            // Navigate to home screen directly
+            Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute(builder: (_) => const MainNavigationScreen()),
+              (route) => false,
+            );
+            //Navigator.popUntil(context, (route) => route.isFirst);
           } else if (state is AuthLoggedIn) {
             AppLogger.info(
               '🎉 AuthLoggedIn state received in OTP page, navigating to dashboard...',

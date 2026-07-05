@@ -229,6 +229,27 @@ class SharedPrefsService {
     }
   }
 
+  static const String _hasSeenOnboardingKey = 'has_seen_onboarding';
+
+  // static Future<bool> setHasSeenOnboarding(bool value) async {
+  //   return await prefs.setBool(_hasSeenOnboardingKey, value);
+  // }
+
+  // static bool hasSeenOnboarding() {
+  //   return prefs.getBool(_hasSeenOnboardingKey) ?? false;
+  // }
+  static Future<bool> setHasSeenOnboarding(bool value) async {
+    final result = await prefs.setBool(_hasSeenOnboardingKey, value);
+    AppLogger.info('Onboarding flag set to $value, result=$result');
+    return result;
+  }
+
+  static bool hasSeenOnboarding() {
+    final value = prefs.getBool(_hasSeenOnboardingKey) ?? false;
+    AppLogger.info('Onboarding flag read: $value');
+    return value;
+  }
+
   // Clear All Data
   static Future<bool> clearAll() async {
     try {
@@ -247,6 +268,7 @@ class SharedPrefsService {
       await removeUser();
       await removeToken(); // This will also remove JWT claims
       await setLoggedIn(false);
+      await setHasSeenOnboarding(false);
       AppLogger.info('User logged out successfully');
       return true;
     } catch (e) {

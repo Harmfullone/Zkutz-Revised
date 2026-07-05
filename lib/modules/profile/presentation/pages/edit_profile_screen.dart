@@ -81,8 +81,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       final imageFile = await pickerService.pickImage(
                         fromCamera: true,
                       );
-                      if (imageFile != null)
+                      if (imageFile != null) {
                         setState(() => _avatarUrl = imageFile.path);
+                      }
                     },
                   ),
                   ElevatedButton.icon(
@@ -93,8 +94,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       final imageFile = await pickerService.pickImage(
                         fromCamera: false,
                       );
-                      if (imageFile != null)
+                      if (imageFile != null) {
                         setState(() => _avatarUrl = imageFile.path);
+                      }
                     },
                   ),
                 ],

@@ -42,7 +42,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               setState(() => _notificationsEnabled = value);
               await SharedPrefsService.setNotificationsEnabled(value);
             },
-            activeColor: AppColors.completed,
+            activeThumbColor: AppColors.completed,
           ),
           Divider(color: AppColors.greyBorder),
           ListTile(

@@ -10,13 +10,30 @@ class LoadNearbyShops extends HomeEvent {
   final double longitude;
   final int page;
   final int perPage;
+  final String? distanceRange;
+  final String? costRange;
+  final String? sortType;
 
   LoadNearbyShops({
     required this.latitude,
     required this.longitude,
     this.page = 1,
     this.perPage = 10,
+    this.distanceRange,
+    this.costRange,
+    this.sortType,
   });
+
+  @override
+  List<Object?> get props => [
+    latitude,
+    longitude,
+    page,
+    perPage,
+    distanceRange,
+    costRange,
+    sortType,
+  ];
 }
 
 class LoadFeaturedShops extends HomeEvent {
@@ -127,4 +144,9 @@ class FilterShops extends HomeEvent {
     shopName,
     page,
   ];
+}
+
+class UpdateSearchResults extends HomeEvent {
+  final List<Shop> results;
+  UpdateSearchResults(this.results);
 }

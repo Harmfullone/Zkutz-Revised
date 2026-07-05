@@ -65,14 +65,75 @@ class ShopsService {
   //   }
   // }
 
-  Future<NearbyShopsResponse> getNearbyShops(NearbyShopsRequest request) async {
+  // Future<NearbyShopsResponse> getNearbyShops(NearbyShopsRequest request) async {
+  //   try {
+  //     AppLogger.info(
+  //       '🏪 Fetching nearby shops for location: ${request.latitude}, ${request.longitude}',
+  //     );
+  //     final userId = SharedPrefsService.getUserIdFromClaims();
+  //     if (userId == null) {
+  //       AppLogger.error('User ID not found in JWT claims');
+  //       return const NearbyShopsResponse(
+  //         success: false,
+  //         message: 'User not authenticated',
+  //         shops: [],
+  //       );
+  //     }
+
+  //     // ✅ Use POST with JSON body instead of GET with query parameters
+  //     // final response = await _apiService.post(
+  //     //   '/api/app/user/$userId/get_shops_nearby',
+  //     //   data: {
+  //     //     'latitude': request.latitude,
+  //     //     'longitude': request.longitude,
+  //     //     'page': request.page,
+  //     //     'per_page': request.perPage,
+  //     //   },
+  //     // );
+
+  //     final response = await _apiService.request(
+  //       '/api/app/user/$userId/get_shops_nearby',
+  //       method: 'GET',
+  //       data: {
+  //         'latitude': request.latitude,
+  //         'longitude': request.longitude,
+  //         'page': request.page,
+  //         'per_page': request.perPage,
+  //       },
+  //     );
+
+  //     AppLogger.info('✅ Raw API response: ${response.data}');
+  //     return NearbyShopsResponse.fromJson(response.data);
+  //   } on DioException catch (e) {
+  //     AppLogger.error('Get nearby shops error', e);
+  //     return NearbyShopsResponse(
+  //       success: false,
+  //       message: _getErrorMessage(e),
+  //       shops: const [],
+  //     );
+  //   } catch (e) {
+  //     AppLogger.error('Unexpected get nearby shops error', e);
+  //     return const NearbyShopsResponse(
+  //       success: false,
+  //       message: 'An unexpected error occurred',
+  //       shops: [],
+  //     );
+  //   }
+  // }
+
+  // NEW IMPLEMENTATION – replace the old getNearbyShops
+  Future<NearbyShopsResponse> getNearbyShops({
+    required double latitude,
+    required double longitude,
+    int page = 1,
+    int perPage = 10,
+    String? distanceRange, // e.g. "0,2"
+    String? costRange, // e.g. "0,20"
+    String? sortType, // "distance" or "cost"
+  }) async {
     try {
-      AppLogger.info(
-        '🏪 Fetching nearby shops for location: ${request.latitude}, ${request.longitude}',
-      );
       final userId = SharedPrefsService.getUserIdFromClaims();
       if (userId == null) {
-        AppLogger.error('User ID not found in JWT claims');
         return const NearbyShopsResponse(
           success: false,
           message: 'User not authenticated',
@@ -80,42 +141,28 @@ class ShopsService {
         );
       }
 
-      // ✅ Use POST with JSON body instead of GET with query parameters
-      // final response = await _apiService.post(
-      //   '/api/app/user/$userId/get_shops_nearby',
-      //   data: {
-      //     'latitude': request.latitude,
-      //     'longitude': request.longitude,
-      //     'page': request.page,
-      //     'per_page': request.perPage,
-      //   },
-      // );
+      final queryParams = <String, dynamic>{
+        'latitude': latitude,
+        'longitude': longitude,
+        'page': page,
+        'per_page': perPage,
+      };
+      if (distanceRange != null) queryParams['distance_range'] = distanceRange;
+      if (costRange != null) queryParams['cost_range'] = costRange;
+      if (sortType != null) queryParams['sort_type'] = sortType;
 
-      final response = await _apiService.request(
+      // ✅ CORRECT: GET with query parameters, no body
+      final response = await _apiService.get(
         '/api/app/user/$userId/get_shops_nearby',
-        method: 'GET',
-        data: {
-          'latitude': request.latitude,
-          'longitude': request.longitude,
-          'page': request.page,
-          'per_page': request.perPage,
-        },
+        queryParameters: queryParams,
       );
 
-      AppLogger.info('✅ Raw API response: ${response.data}');
       return NearbyShopsResponse.fromJson(response.data);
     } on DioException catch (e) {
       AppLogger.error('Get nearby shops error', e);
       return NearbyShopsResponse(
         success: false,
         message: _getErrorMessage(e),
-        shops: const [],
-      );
-    } catch (e) {
-      AppLogger.error('Unexpected get nearby shops error', e);
-      return const NearbyShopsResponse(
-        success: false,
-        message: 'An unexpected error occurred',
         shops: [],
       );
     }

@@ -1,6 +1,4 @@
 import 'package:dio/dio.dart';
-import 'package:zkutz_customer/config/injection.dart';
-import 'package:zkutz_customer/modules/profile/data/profile_repo.dart';
 import 'package:zkutz_customer/shared/models/auth_models.dart';
 import 'package:zkutz_customer/shared/models/user_model.dart';
 import 'package:zkutz_customer/shared/services/api_service.dart';
@@ -20,7 +18,8 @@ class AuthRepository {
       AppLogger.info('📋 Register request data: ${request.toJson()}');
 
       final response = await _apiService.post(
-        '/auth/register',
+        // '/auth/register',
+        '/register',
         data: request.toJson(),
         requireAuth: false,
       );
@@ -349,9 +348,23 @@ class AuthRepository {
   }
 
   // Logout
+  // Future<bool> logout() async {
+  //   try {
+  //     _apiService.removeAuthToken();
+  //     await SharedPrefsService.logout();
+  //     AppLogger.info('User logged out');
+  //     return true;
+  //   } catch (e) {
+  //     AppLogger.error('Logout error', e);
+  //     return false;
+  //   }
+  // }
+
   Future<bool> logout() async {
     try {
       _apiService.removeAuthToken();
+      // Force clear any cached interceptors or headers
+      _apiService.clearAllAuthHeaders();
       await SharedPrefsService.logout();
       AppLogger.info('User logged out');
       return true;

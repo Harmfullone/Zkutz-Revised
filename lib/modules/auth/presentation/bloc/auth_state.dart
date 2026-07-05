@@ -117,3 +117,10 @@ class AuthError extends AuthState {
   @override
   List<Object?> get props => [message];
 }
+
+class AuthOnboardingRequired extends AuthState {
+  final UserModel user;
+  const AuthOnboardingRequired({required this.user});
+  @override
+  List<Object?> get props => [user];
+}

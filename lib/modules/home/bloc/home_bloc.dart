@@ -23,8 +23,6 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     on<LoadMoreShops>(_onLoadMoreShops);
     on<ToggleBookmark>(_toggleBookmark);
     on<UpdateLocation>(_onUpdateLocation);
-    on<SortShops>(_onSortShops);
-    on<FilterShops>(_onFilterShops);
   }
 
   Future<void> _onInitializeLocation(
@@ -175,12 +173,49 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     }
   }
 
+  // Future<void> _onUpdateLocation(
+  //   UpdateLocation event,
+  //   Emitter<HomeState> emit,
+  // ) async {
+  //   try {
+  //     // Emit location loaded state with new coordinates and address
+  //     emit(
+  //       HomeLocationLoaded(
+  //         latitude: event.latitude,
+  //         longitude: event.longitude,
+  //         locationText: event.address,
+  //       ),
+  //     );
+
+  //     // Load nearby shops with new location
+  //     emit(HomeLoading());
+
+  //     final request = NearbyShopsRequest(
+  //       latitude: event.latitude,
+  //       longitude: event.longitude,
+  //       page: 1,
+  //       perPage: 10,
+  //     );
+
+  //     final response = await _shopsService.getNearbyShops(request);
+
+  //     if (response.success) {
+  //       emit(
+  //         HomeShopsLoaded(nearbyShops: response.shops, featuredShops: const []),
+  //       );
+  //     } else {
+  //       emit(HomeError(message: response.message));
+  //     }
+  //   } catch (e) {
+  //     AppLogger.error('Update location error', e);
+  //     emit(HomeError(message: 'Failed to update location'));
+  //   }
+  // }
   Future<void> _onUpdateLocation(
     UpdateLocation event,
     Emitter<HomeState> emit,
   ) async {
     try {
-      // Emit location loaded state with new coordinates and address
       emit(
         HomeLocationLoaded(
           latitude: event.latitude,
@@ -188,22 +223,24 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           locationText: event.address,
         ),
       );
-
-      // Load nearby shops with new location
       emit(HomeLoading());
 
-      final request = NearbyShopsRequest(
+      // Use the unified getNearbyShops with parameters
+      final response = await _shopsService.getNearbyShops(
         latitude: event.latitude,
         longitude: event.longitude,
         page: 1,
         perPage: 10,
       );
 
-      final response = await _shopsService.getNearbyShops(request);
-
       if (response.success) {
         emit(
-          HomeShopsLoaded(nearbyShops: response.shops, featuredShops: const []),
+          HomeShopsLoaded(
+            nearbyShops: response.shops,
+            featuredShops: const [],
+            hasMoreNearbyShops: response.hasNextPage ?? false,
+            currentNearbyPage: 1,
+          ),
         );
       } else {
         emit(HomeError(message: response.message));
@@ -214,22 +251,54 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     }
   }
 
+  // Future<void> _onLoadNearbyShops(
+  //   LoadNearbyShops event,
+  //   Emitter<HomeState> emit,
+  // ) async {
+  //   try {
+  //     emit(HomeLoading());
+
+  //     final request = NearbyShopsRequest(
+  //       latitude: event.latitude,
+  //       longitude: event.longitude,
+  //       page: event.page,
+  //       perPage: event.perPage,
+  //     );
+
+  //     final response = await _shopsService.getNearbyShops(request);
+
+  //     if (response.success) {
+  //       emit(
+  //         HomeShopsLoaded(
+  //           nearbyShops: response.shops,
+  //           featuredShops: const [],
+  //           hasMoreNearbyShops: response.hasNextPage ?? false,
+  //           currentNearbyPage: event.page,
+  //         ),
+  //       );
+  //     } else {
+  //       emit(HomeError(message: response.message));
+  //     }
+  //   } catch (e) {
+  //     AppLogger.error('Load nearby shops error', e);
+  //     emit(HomeError(message: 'Failed to load nearby shops'));
+  //   }
+  // }
   Future<void> _onLoadNearbyShops(
     LoadNearbyShops event,
     Emitter<HomeState> emit,
   ) async {
     try {
       emit(HomeLoading());
-
-      final request = NearbyShopsRequest(
+      final response = await _shopsService.getNearbyShops(
         latitude: event.latitude,
         longitude: event.longitude,
         page: event.page,
         perPage: event.perPage,
+        distanceRange: event.distanceRange,
+        costRange: event.costRange,
+        sortType: event.sortType,
       );
-
-      final response = await _shopsService.getNearbyShops(request);
-
       if (response.success) {
         emit(
           HomeShopsLoaded(
@@ -244,7 +313,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       }
     } catch (e) {
       AppLogger.error('Load nearby shops error', e);
-      emit(HomeError(message: 'Failed to load nearby shops'));
+      emit(HomeError(message: 'Failed to load shops'));
     }
   }
 
@@ -321,23 +390,69 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     }
   }
 
+  // Future<void> _onRefreshShops(
+  //   RefreshShops event,
+  //   Emitter<HomeState> emit,
+  // ) async {
+  //   try {
+  //     // Don't emit HomeLoading to prevent location text from flickering
+  //     // Keep current location state and just refresh the shops data
+
+  //     // Load both nearby and featured shops
+  //     final nearbyRequest = NearbyShopsRequest(
+  //       latitude: event.latitude,
+  //       longitude: event.longitude,
+  //       page: 1,
+  //       perPage: 10,
+  //     );
+
+  //     final nearbyResponse = await _shopsService.getNearbyShops(nearbyRequest);
+  //     final featuredResponse = await _shopsService.getFeaturedShops(
+  //       latitude: event.latitude,
+  //       longitude: event.longitude,
+  //       page: 1,
+  //       perPage: 10,
+  //     );
+
+  //     if (nearbyResponse.success || featuredResponse.success) {
+  //       emit(
+  //         HomeShopsLoaded(
+  //           nearbyShops: nearbyResponse.success ? nearbyResponse.shops : [],
+  //           featuredShops: featuredResponse.success
+  //               ? featuredResponse.shops
+  //               : [],
+  //           hasMoreNearbyShops: nearbyResponse.hasNextPage ?? false,
+  //           hasMoreFeaturedShops: featuredResponse.hasNextPage ?? false,
+  //           currentNearbyPage: 1,
+  //           currentFeaturedPage: 1,
+  //         ),
+  //       );
+  //     } else {
+  //       emit(
+  //         HomeError(
+  //           message: nearbyResponse.message.isNotEmpty
+  //               ? nearbyResponse.message
+  //               : featuredResponse.message,
+  //         ),
+  //       );
+  //     }
+  //   } catch (e) {
+  //     AppLogger.error('Refresh shops error', e);
+  //     emit(HomeError(message: 'Failed to refresh shops'));
+  //   }
+  // }
   Future<void> _onRefreshShops(
     RefreshShops event,
     Emitter<HomeState> emit,
   ) async {
     try {
-      // Don't emit HomeLoading to prevent location text from flickering
-      // Keep current location state and just refresh the shops data
-
-      // Load both nearby and featured shops
-      final nearbyRequest = NearbyShopsRequest(
+      // Refresh both nearby and featured shops using the unified method
+      final nearbyResponse = await _shopsService.getNearbyShops(
         latitude: event.latitude,
         longitude: event.longitude,
         page: 1,
         perPage: 10,
       );
-
-      final nearbyResponse = await _shopsService.getNearbyShops(nearbyRequest);
       final featuredResponse = await _shopsService.getFeaturedShops(
         latitude: event.latitude,
         longitude: event.longitude,
@@ -392,14 +507,12 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         ),
       );
 
-      final request = NearbyShopsRequest(
+      final response = await _shopsService.getNearbyShops(
         latitude: event.latitude,
         longitude: event.longitude,
         page: event.page,
         perPage: 10,
       );
-
-      final response = await _shopsService.getNearbyShops(request);
 
       if (response.success) {
         final updatedShops = [...currentState.nearbyShops, ...response.shops];
@@ -411,7 +524,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           ),
         );
       } else {
-        emit(currentState); // Return to previous state if error
+        emit(currentState);
       }
     } catch (e) {
       AppLogger.error('Load more shops error', e);
@@ -431,62 +544,120 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     }
   }
 
-  Future<void> _onSortShops(SortShops event, Emitter<HomeState> emit) async {
-    emit(HomeLoading());
-    try {
-      final response = await _shopsService.sortShops(
-        latitude: event.latitude,
-        longitude: event.longitude,
-        sortType: event.sortType,
-        page: event.page,
-        perPage: 10,
-      );
-      if (response.success) {
-        emit(
-          HomeSearchResults(
-            searchResults: response.shops,
-            query: '',
-            hasMoreResults: response.hasNextPage ?? false,
-            currentPage: event.page,
-          ),
-        );
-      } else {
-        emit(HomeError(message: response.message));
-      }
-    } catch (e) {
-      emit(HomeError(message: 'Failed to sort shops: $e'));
-    }
-  }
+  // Future<void> _onLoadMoreShops(
+  //   LoadMoreShops event,
+  //   Emitter<HomeState> emit,
+  // ) async {
+  //   try {
+  //     final currentState = state;
+  //     if (currentState is! HomeShopsLoaded) return;
 
-  Future<void> _onFilterShops(
-    FilterShops event,
-    Emitter<HomeState> emit,
-  ) async {
-    emit(HomeLoading());
-    try {
-      final response = await _shopsService.filterShops(
-        latitude: event.latitude,
-        longitude: event.longitude,
-        distanceRange: event.distanceRange,
-        costRange: event.costRange,
-        shopName: event.shopName,
-        page: event.page,
-        perPage: 10,
-      );
-      if (response.success) {
-        emit(
-          HomeSearchResults(
-            searchResults: response.shops,
-            query: event.shopName ?? '',
-            hasMoreResults: response.hasNextPage ?? false,
-            currentPage: event.page,
-          ),
-        );
-      } else {
-        emit(HomeError(message: response.message));
-      }
-    } catch (e) {
-      emit(HomeError(message: 'Failed to filter shops: $e'));
-    }
-  }
+  //     emit(
+  //       HomeLoadingMore(
+  //         nearbyShops: currentState.nearbyShops,
+  //         featuredShops: currentState.featuredShops,
+  //         hasMoreNearbyShops: currentState.hasMoreNearbyShops,
+  //         hasMoreFeaturedShops: currentState.hasMoreFeaturedShops,
+  //         currentNearbyPage: currentState.currentNearbyPage,
+  //         currentFeaturedPage: currentState.currentFeaturedPage,
+  //       ),
+  //     );
+
+  //     final request = NearbyShopsRequest(
+  //       latitude: event.latitude,
+  //       longitude: event.longitude,
+  //       page: event.page,
+  //       perPage: 10,
+  //     );
+
+  //     final response = await _shopsService.getNearbyShops(request);
+
+  //     if (response.success) {
+  //       final updatedShops = [...currentState.nearbyShops, ...response.shops];
+  //       emit(
+  //         currentState.copyWith(
+  //           nearbyShops: updatedShops,
+  //           hasMoreNearbyShops: response.hasNextPage ?? false,
+  //           currentNearbyPage: event.page,
+  //         ),
+  //       );
+  //     } else {
+  //       emit(currentState); // Return to previous state if error
+  //     }
+  //   } catch (e) {
+  //     AppLogger.error('Load more shops error', e);
+  //     final currentState = state;
+  //     if (currentState is HomeLoadingMore) {
+  //       emit(
+  //         HomeShopsLoaded(
+  //           nearbyShops: currentState.nearbyShops,
+  //           featuredShops: currentState.featuredShops,
+  //           hasMoreNearbyShops: currentState.hasMoreNearbyShops,
+  //           hasMoreFeaturedShops: currentState.hasMoreFeaturedShops,
+  //           currentNearbyPage: currentState.currentNearbyPage,
+  //           currentFeaturedPage: currentState.currentFeaturedPage,
+  //         ),
+  //       );
+  //     }
+  //   }
+  // }
+
+  // Future<void> _onSortShops(SortShops event, Emitter<HomeState> emit) async {
+  //   emit(HomeLoading());
+  //   try {
+  //     final response = await _shopsService.sortShops(
+  //       latitude: event.latitude,
+  //       longitude: event.longitude,
+  //       sortType: event.sortType,
+  //       page: event.page,
+  //       perPage: 10,
+  //     );
+  //     if (response.success) {
+  //       emit(
+  //         HomeSearchResults(
+  //           searchResults: response.shops,
+  //           query: '',
+  //           hasMoreResults: response.hasNextPage ?? false,
+  //           currentPage: event.page,
+  //         ),
+  //       );
+  //     } else {
+  //       emit(HomeError(message: response.message));
+  //     }
+  //   } catch (e) {
+  //     emit(HomeError(message: 'Failed to sort shops: $e'));
+  //   }
+  // }
+
+  // Future<void> _onFilterShops(
+  //   FilterShops event,
+  //   Emitter<HomeState> emit,
+  // ) async {
+  //   emit(HomeLoading());
+  //   try {
+  //     final response = await _shopsService.filterShops(
+  //       latitude: event.latitude,
+  //       longitude: event.longitude,
+  //       distanceRange: event.distanceRange,
+  //       costRange: event.costRange,
+  //       shopName: event.shopName,
+  //       page: event.page,
+  //       perPage: 10,
+  //     );
+  //     if (response.success) {
+  //       emit(
+  //         HomeSearchResults(
+  //           searchResults: response.shops,
+  //           query: event.shopName ?? '',
+  //           hasMoreResults: response.hasNextPage ?? false,
+  //           currentPage: event.page,
+  //         ),
+  //       );
+  //     } else {
+  //       emit(HomeError(message: response.message));
+  //     }
+  //   } catch (e) {
+  //     emit(HomeError(message: 'Failed to filter shops: $e'));
+  //   }
+  // }
 }
