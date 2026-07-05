@@ -1,11 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:zkutz_barber/core/themes/app_colors.dart';
 
 class ServiceCardWidget extends StatelessWidget {
   final Map<String, dynamic> service;
   final VoidCallback? onEdit;
+  final VoidCallback onDelete;
 
-  const ServiceCardWidget({super.key, required this.service, this.onEdit});
+  const ServiceCardWidget({
+    super.key,
+    required this.service,
+    this.onEdit,
+    required this.onDelete,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -136,24 +143,79 @@ class ServiceCardWidget extends StatelessWidget {
             ],
           ],
         ),
-        // Edit icon overlay
-        if (onEdit != null)
-          Positioned(
-            top: 8,
-            right: 8,
-            child: GestureDetector(
-              onTap: onEdit,
-              child: Container(
-                padding: EdgeInsets.all(6.w),
-                decoration: BoxDecoration(
-                  color: Colors.black54,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(Icons.edit, color: Colors.white, size: 16.sp),
-              ),
+
+        Positioned(
+          top: 8,
+          right: 8,
+          child: PopupMenuButton<String>(
+            icon: Icon(Icons.more_vert, color: Colors.white),
+            color: AppColors.customCardBackgroundColor, // dark background
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8.r),
             ),
+            onSelected: (value) {
+              if (value == 'edit') onEdit?.call();
+              if (value == 'delete') _showDeleteDialog(context);
+            },
+            itemBuilder:
+                (context) => [
+                  PopupMenuItem(
+                    value: 'edit',
+                    child: Row(
+                      children: [
+                        Icon(Icons.edit, color: AppColors.white, size: 18.sp),
+                        SizedBox(width: 8.w),
+                        Text('Edit', style: TextStyle(color: AppColors.white)),
+                      ],
+                    ),
+                  ),
+                  PopupMenuItem(
+                    value: 'delete',
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.delete,
+                          color: AppColors.rejected,
+                          size: 18.sp,
+                        ),
+                        SizedBox(width: 8.w),
+                        Text(
+                          'Delete',
+                          style: TextStyle(color: AppColors.rejected),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
           ),
+        ),
       ],
+    );
+  }
+
+  void _showDeleteDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder:
+          (_) => AlertDialog(
+            title: Text('Delete Service'),
+            content: Text(
+              'Are you sure you want to delete "${service['service_name']}"?',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text('Cancel'),
+              ),
+              TextButton(
+                onPressed: () {
+                  Navigator.pop(context);
+                  onDelete();
+                },
+                child: Text('Delete', style: TextStyle(color: Colors.red)),
+              ),
+            ],
+          ),
     );
   }
 }

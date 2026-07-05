@@ -43,6 +43,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         final user = _authRepository.getCurrentUser();
         if (user != null) {
           emit(AuthLoggedIn(user: user));
+          // Optionally check shop profile in background
+          add(AuthCheckShopProfileEvent(token: user.token!, userId: user.id!));
         } else {
           emit(const AuthLoggedOut());
         }

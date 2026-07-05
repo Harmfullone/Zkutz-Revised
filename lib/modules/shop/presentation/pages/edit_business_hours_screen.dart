@@ -319,6 +319,7 @@ class _EditBusinessHoursScreenState extends State<EditBusinessHoursScreen> {
             // Save Button
             CustomTextButton(
               title: _isLoading ? 'Saving...' : 'Save Business Hours',
+              textColor: AppColors.primary,
               onPressed: _isLoading ? null : _savePreferences,
             ),
 
@@ -370,7 +371,7 @@ class _EditBusinessHoursScreenState extends State<EditBusinessHoursScreen> {
             value: value,
             onChanged: onChanged,
             activeThumbColor: AppColors.primary,
-            activeTrackColor: AppColors.primary.withValues(alpha: 0.3),
+            activeTrackColor: AppColors.greyBorder,
           ),
         ],
       ),
@@ -418,7 +419,7 @@ class _EditBusinessHoursScreenState extends State<EditBusinessHoursScreen> {
                 icon: Icon(
                   Icons.remove,
                   color:
-                      value > min ? AppColors.primary : AppColors.greyTextColor,
+                      value > min ? AppColors.white : AppColors.greyTextColor,
                 ),
               ),
               Expanded(
@@ -436,7 +437,7 @@ class _EditBusinessHoursScreenState extends State<EditBusinessHoursScreen> {
                 icon: Icon(
                   Icons.add,
                   color:
-                      value < max ? AppColors.primary : AppColors.greyTextColor,
+                      value < max ? AppColors.white : AppColors.greyTextColor,
                 ),
               ),
             ],
@@ -491,7 +492,10 @@ class _EditBusinessHoursScreenState extends State<EditBusinessHoursScreen> {
               value: value,
               isExpanded: true,
               dropdownColor: AppColors.textFieldGrey,
-              style: smallStyle.copyWith(color: AppColors.white),
+              style: smallStyle.copyWith(
+                color: AppColors.white,
+                fontSize: 12.sp,
+              ),
               underline: SizedBox(),
               items:
                   items.map((item) {

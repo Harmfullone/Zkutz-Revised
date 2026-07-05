@@ -446,7 +446,10 @@ class _ShopProfileFormState extends State<ShopProfileForm> {
             ),
             title: Text(
               'Select Image Source',
-              style: mediumStyle.copyWith(color: AppColors.white),
+              style: mediumStyle.copyWith(
+                color: AppColors.white,
+                fontSize: 24.sp,
+              ),
             ),
             content: Column(
               mainAxisSize: MainAxisSize.min,
@@ -455,7 +458,10 @@ class _ShopProfileFormState extends State<ShopProfileForm> {
                   leading: Icon(Icons.camera_alt, color: AppColors.primary),
                   title: Text(
                     'Camera',
-                    style: smallStyle.copyWith(color: AppColors.white),
+                    style: smallStyle.copyWith(
+                      color: AppColors.white,
+                      fontSize: 12.sp,
+                    ),
                   ),
                   onTap: () {
                     Logger().i('🖼️ Camera selected');
@@ -466,7 +472,10 @@ class _ShopProfileFormState extends State<ShopProfileForm> {
                   leading: Icon(Icons.photo_library, color: AppColors.primary),
                   title: Text(
                     'Gallery',
-                    style: smallStyle.copyWith(color: AppColors.white),
+                    style: smallStyle.copyWith(
+                      color: AppColors.white,
+                      fontSize: 12.sp,
+                    ),
                   ),
                   onTap: () {
                     Logger().i('🖼️ Gallery selected');
@@ -483,7 +492,10 @@ class _ShopProfileFormState extends State<ShopProfileForm> {
                 },
                 child: Text(
                   'Cancel',
-                  style: smallStyle.copyWith(color: AppColors.greyTextColor),
+                  style: smallStyle.copyWith(
+                    color: AppColors.greyTextColor,
+                    fontSize: 12.sp,
+                  ),
                 ),
               ),
             ],
@@ -893,6 +905,7 @@ class _ShopProfileFormState extends State<ShopProfileForm> {
                   style: normalTitleStyle.copyWith(
                     color: AppColors.completed,
                     fontWeight: FontWeight.w700,
+                    fontSize: 14.sp,
                   ),
                 ),
               ),
@@ -939,6 +952,7 @@ class _ShopProfileFormState extends State<ShopProfileForm> {
             style: smallStyle.copyWith(
               color: AppColors.white.withValues(alpha: 0.7),
               fontWeight: FontWeight.w600,
+              fontSize: 12.sp,
             ),
           ),
         ),
@@ -1014,6 +1028,7 @@ class _ShopProfileFormState extends State<ShopProfileForm> {
                       style: smallStyle.copyWith(
                         color: AppColors.primary,
                         fontWeight: FontWeight.w600,
+                        fontSize: 12.sp,
                       ),
                     ),
                   ),
@@ -1084,6 +1099,7 @@ class _ShopProfileFormState extends State<ShopProfileForm> {
                         style: smallStyle.copyWith(
                           color: AppColors.white,
                           fontWeight: FontWeight.w600,
+                          fontSize: 10.sp,
                         ),
                       ),
                     ),
@@ -1129,7 +1145,10 @@ class _ShopProfileFormState extends State<ShopProfileForm> {
                             label: Text(e.value),
                             onDeleted: () => _removeAmenity(e.key),
                             backgroundColor: AppColors.textFieldGrey,
-                            labelStyle: smallStyle,
+                            labelStyle: smallStyle.copyWith(
+                              color: AppColors.white,
+                              fontSize: 12.sp,
+                            ),
                           ),
                         )
                         .toList(),
@@ -1142,7 +1161,13 @@ class _ShopProfileFormState extends State<ShopProfileForm> {
             SizedBox(height: 20.h),
 
             // Booking Preferences Section
-            Text('Booking Preferences', style: normalTitleStyle),
+            Text(
+              'Booking Preferences',
+              style: normalTitleStyle.copyWith(
+                color: AppColors.white,
+                fontSize: 14.sp,
+              ),
+            ),
             SizedBox(height: 16.h),
 
             _buildToggleTile(
@@ -1267,7 +1292,10 @@ class _ShopProfileFormState extends State<ShopProfileForm> {
           SizedBox(height: 12.h),
           Text(
             'Getting your location...',
-            style: smallStyle.copyWith(color: AppColors.greyTextColor),
+            style: smallStyle.copyWith(
+              color: AppColors.greyTextColor,
+              fontSize: 12.sp,
+            ),
           ),
         ],
       ),
@@ -1279,7 +1307,13 @@ class _ShopProfileFormState extends State<ShopProfileForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Shop Images', style: normalTitleStyle),
+        Text(
+          'Shop Images',
+          style: normalTitleStyle.copyWith(
+            color: AppColors.white,
+            fontSize: 14.sp,
+          ),
+        ),
         SizedBox(height: 10.h),
         GestureDetector(
           onTap: _pickImages,
@@ -1372,6 +1406,7 @@ class _ShopProfileFormState extends State<ShopProfileForm> {
           crossAxisCount: 3,
           crossAxisSpacing: 8.w,
           mainAxisSpacing: 8.h,
+          childAspectRatio: 1,
         ),
         itemCount: total,
         itemBuilder: (_, index) {
@@ -1450,7 +1485,7 @@ class _ShopProfileFormState extends State<ShopProfileForm> {
                   title,
                   style: mediumStyle.copyWith(
                     color: AppColors.white,
-                    fontSize: 16.sp,
+                    fontSize: 14.sp,
                   ),
                 ),
                 SizedBox(height: 4.h),
@@ -1468,7 +1503,7 @@ class _ShopProfileFormState extends State<ShopProfileForm> {
             value: value,
             onChanged: onChanged,
             activeThumbColor: AppColors.primary,
-            activeTrackColor: AppColors.primary.withValues(alpha: 0.3),
+            activeTrackColor: AppColors.greyBorder,
           ),
         ],
       ),
@@ -1516,7 +1551,9 @@ class _ShopProfileFormState extends State<ShopProfileForm> {
                 icon: Icon(
                   Icons.remove,
                   color:
-                      value > min ? AppColors.primary : AppColors.greyTextColor,
+                      value > min
+                          ? AppColors.greyBorder
+                          : AppColors.greyTextColor,
                 ),
               ),
               Expanded(
@@ -1534,7 +1571,9 @@ class _ShopProfileFormState extends State<ShopProfileForm> {
                 icon: Icon(
                   Icons.add,
                   color:
-                      value < max ? AppColors.primary : AppColors.greyTextColor,
+                      value < max
+                          ? AppColors.greyBorder
+                          : AppColors.greyTextColor,
                 ),
               ),
             ],
@@ -1589,7 +1628,10 @@ class _ShopProfileFormState extends State<ShopProfileForm> {
               value: value,
               isExpanded: true,
               dropdownColor: AppColors.textFieldGrey,
-              style: smallStyle.copyWith(color: AppColors.white),
+              style: smallStyle.copyWith(
+                color: AppColors.white,
+                fontSize: 12.sp,
+              ),
               underline: SizedBox(),
               items:
                   items.map((item) {

@@ -285,7 +285,20 @@ class ShopService {
             venueAmenities.where((a) => a.isNotEmpty).toList();
       }
 
-      // Add images using 'files' field name (NOT 'images')
+      // // Add images using 'files' field name (NOT 'images')
+      // if (images.isNotEmpty) {
+      //   final List<MultipartFile> filesList = [];
+      //   for (File image in images) {
+      //     filesList.add(
+      //       await MultipartFile.fromFile(
+      //         image.path,
+      //         filename: image.path.split('/').last,
+      //       ),
+      //     );
+      //   }
+      //   formDataMap['files'] = filesList;
+      // }
+      // In createShopProfile:
       if (images.isNotEmpty) {
         final List<MultipartFile> filesList = [];
         for (File image in images) {
@@ -296,7 +309,7 @@ class ShopService {
             ),
           );
         }
-        formDataMap['files'] = filesList;
+        formDataMap['images'] = filesList; // ← change from 'files'
       }
 
       // Create FormData from map (handles content-type and boundaries correctly)
@@ -493,7 +506,7 @@ class ShopService {
 
       // Add files to map using 'files' key (NOT 'images')
       if (filesList.isNotEmpty) {
-        formDataMap['files'] = filesList;
+        formDataMap['images'] = filesList;
       }
 
       // Create FormData from map
@@ -752,6 +765,24 @@ class ShopService {
     } catch (e) {
       AppLogger.error('Error updating service', e);
       rethrow;
+    }
+  }
+
+  /// Delete a shop service
+  static Future<bool> deleteShopService({
+    required String shopId,
+    required String serviceId,
+    required String token,
+  }) async {
+    try {
+      _api.setAuthToken(token);
+      final response = await _api.delete(
+        '/shop/$shopId/service/$serviceId/delete-service',
+      );
+      return response.statusCode == 200;
+    } catch (e) {
+      AppLogger.error('Error deleting service', e);
+      return false;
     }
   }
 

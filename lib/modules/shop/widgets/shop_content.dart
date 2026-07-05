@@ -776,6 +776,7 @@ import 'package:zkutz_barber/modules/shop/presentation/pages/create_shop_profile
 import 'package:zkutz_barber/modules/shop/presentation/pages/add_barber_screen.dart';
 import 'package:zkutz_barber/modules/shop/presentation/pages/edit_business_hours_screen.dart';
 import 'package:zkutz_barber/modules/shop/presentation/pages/add_service_screen.dart';
+import 'package:zkutz_barber/modules/shop/presentation/pages/edit_service_screen.dart';
 import 'package:zkutz_barber/modules/shop/widgets/shop_header.dart';
 import 'package:zkutz_barber/modules/shop/widgets/service_card_widget.dart';
 import 'package:zkutz_barber/modules/shop/widgets/shop_info_section.dart';
@@ -1243,6 +1244,45 @@ class _ShopContentState extends State<ShopContent>
     ).then((_) => _checkShopProfile());
   }
 
+  void _editService(Map<String, dynamic> service) async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder:
+            (_) => EditServiceScreen(
+              shopId: _shopId!,
+              token: _token!,
+              service: service,
+            ),
+      ),
+    );
+    if (result == true) _fetchServices(); // refresh
+  }
+
+  void _deleteService(Map<String, dynamic> service) async {
+    final success = await ShopService.deleteShopService(
+      shopId: _shopId!,
+      serviceId: service['service_id'],
+      token: _token!,
+    );
+    if (success) {
+      _fetchServices(); // refresh list
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Service deleted'),
+          backgroundColor: AppColors.completed,
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to delete service'),
+          backgroundColor: AppColors.rejected,
+        ),
+      );
+    }
+  }
+
   void _navigateToEditBusinessHours() {
     if (_shopId == null || _token == null) return;
     Navigator.push(
@@ -1326,7 +1366,9 @@ class _ShopContentState extends State<ShopContent>
               padding: EdgeInsets.symmetric(horizontal: 32.w),
               child: Text(
                 _servicesError!,
-                style: normalTextStyle,
+                style: normalTextStyle.copyWith(
+                  color: AppColors.white.withValues(alpha: 0.7),
+                ),
                 textAlign: TextAlign.center,
               ),
             ),
@@ -1364,7 +1406,11 @@ class _ShopContentState extends State<ShopContent>
         ),
         itemCount: _services.length,
         itemBuilder:
-            (context, index) => ServiceCardWidget(service: _services[index]),
+            (context, index) => ServiceCardWidget(
+              service: _services[index],
+              onEdit: () => _editService(_services[index]),
+              onDelete: () => _deleteService(_services[index]),
+            ),
       ),
     );
   }
@@ -1642,13 +1688,20 @@ class _ShopContentState extends State<ShopContent>
             controller: _tabController,
             labelColor: AppColors.primary,
             unselectedLabelColor: Colors.white60,
+
             indicator: BoxDecoration(
               color: AppColors.white,
               borderRadius: BorderRadius.circular(25.r),
             ),
             indicatorSize: TabBarIndicatorSize.tab,
-            labelStyle: normalTextStyle.copyWith(fontWeight: FontWeight.w600),
-            unselectedLabelStyle: normalTitleStyle,
+            labelStyle: normalTextStyle.copyWith(
+              fontWeight: FontWeight.w600,
+              fontSize: 14.sp,
+            ),
+            unselectedLabelStyle: normalTitleStyle.copyWith(
+              fontWeight: FontWeight.w600,
+              fontSize: 14.sp,
+            ),
             tabs: const [
               Tab(text: 'Details'),
               Tab(text: 'Services'),

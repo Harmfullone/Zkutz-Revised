@@ -21,6 +21,7 @@ class AuthRepository {
 
       final response = await _apiService.post(
         '/auth/register',
+        // '/register',
         data: request.toJson(),
         requireAuth: false,
       );

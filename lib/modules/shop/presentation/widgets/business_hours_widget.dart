@@ -200,15 +200,22 @@ class _BusinessHoursWidgetState extends State<BusinessHoursWidget> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('Business Hours', style: normalTitleStyle),
+            Text(
+              'Business Hours',
+              style: normalTitleStyle.copyWith(
+                color: AppColors.white,
+                fontSize: 14.sp,
+              ),
+            ),
             TextButton.icon(
               onPressed: _applyToAll,
-              icon: Icon(Icons.copy, size: 16.sp, color: AppColors.primary),
+              icon: Icon(Icons.copy, size: 16.sp, color: AppColors.white),
               label: Text(
                 'Apply to All',
                 style: smallStyle.copyWith(
-                  color: AppColors.primary,
+                  color: AppColors.white,
                   fontWeight: FontWeight.w600,
+                  fontSize: 12.sp,
                 ),
               ),
             ),
@@ -265,7 +272,7 @@ class _BusinessHoursWidgetState extends State<BusinessHoursWidget> {
                 value: isEnabled,
                 onChanged: (value) => _toggleDay(day, value),
                 activeThumbColor: AppColors.primary,
-                activeTrackColor: AppColors.primary.withValues(alpha: 0.3),
+                activeTrackColor: AppColors.greyBorder,
               ),
             ],
           ),
@@ -287,7 +294,7 @@ class _BusinessHoursWidgetState extends State<BusinessHoursWidget> {
                         children: [
                           Icon(
                             Icons.access_time,
-                            color: AppColors.primary,
+                            color: AppColors.white,
                             size: 18.sp,
                           ),
                           SizedBox(width: 8.w),
@@ -296,6 +303,7 @@ class _BusinessHoursWidgetState extends State<BusinessHoursWidget> {
                               _formatTimeDisplay(_startTimes[day]!),
                               style: smallStyle.copyWith(
                                 color: AppColors.white,
+                                fontSize: 12.sp,
                               ),
                             ),
                           ),
@@ -308,7 +316,10 @@ class _BusinessHoursWidgetState extends State<BusinessHoursWidget> {
                   padding: EdgeInsets.symmetric(horizontal: 8.w),
                   child: Text(
                     'to',
-                    style: smallStyle.copyWith(color: AppColors.greyTextColor),
+                    style: smallStyle.copyWith(
+                      color: AppColors.greyTextColor,
+                      fontSize: 12.sp,
+                    ),
                   ),
                 ),
                 Expanded(
@@ -325,7 +336,7 @@ class _BusinessHoursWidgetState extends State<BusinessHoursWidget> {
                         children: [
                           Icon(
                             Icons.access_time,
-                            color: AppColors.primary,
+                            color: AppColors.white,
                             size: 18.sp,
                           ),
                           SizedBox(width: 8.w),
@@ -334,6 +345,7 @@ class _BusinessHoursWidgetState extends State<BusinessHoursWidget> {
                               _formatTimeDisplay(_endTimes[day]!),
                               style: smallStyle.copyWith(
                                 color: AppColors.white,
+                                fontSize: 12.sp,
                               ),
                             ),
                           ),

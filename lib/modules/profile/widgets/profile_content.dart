@@ -659,6 +659,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:zkutz_barber/config/logger.dart';
 import 'package:zkutz_barber/core/themes/font_styles.dart';
 import 'package:zkutz_barber/core/themes/themes.dart';
 import 'package:zkutz_barber/core/widgets/custom_button.dart';
@@ -760,6 +761,7 @@ class __ProfileContentState extends State<_ProfileContent> {
 
   Future<void> _loadCountry() async {
     final country = SharedPrefsService.getSelectedCountry();
+    AppLogger.info('Loaded country: $country');
     setState(() {
       _selectedCountry = country;
     });
@@ -960,7 +962,10 @@ class __ProfileContentState extends State<_ProfileContent> {
                                 children: [
                                   Text(
                                     '${_selectedCountry!['flag']} ${_selectedCountry!['name']}',
-                                    style: smallStyle,
+                                    style: smallStyle.copyWith(
+                                      color: AppColors.white,
+                                      fontSize: 14.sp,
+                                    ),
                                   ),
                                   SizedBox(width: 8.w),
                                   Icon(

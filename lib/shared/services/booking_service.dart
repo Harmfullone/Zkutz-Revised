@@ -261,4 +261,23 @@ class BookingService {
       return false;
     }
   }
+
+  static Future<List<BookingModel>> getAllBookingsForShop({
+    String? shopId,
+  }) async {
+    final currentShopId = shopId ?? SharedPrefsService.getShopId();
+    final token = SharedPrefsService.getToken();
+    if (currentShopId == null || token == null) {
+      throw Exception('Missing shop/token');
+    }
+    ApiService().setAuthToken(token);
+    final response = await ApiService().get(
+      '/booking/shop/$currentShopId/get_all_bookings',
+    );
+    if (response.statusCode == 200) {
+      final List<dynamic> bookingsJson = response.data['bookings'] ?? [];
+      return bookingsJson.map((json) => BookingModel.fromJson(json)).toList();
+    }
+    return [];
+  }
 }

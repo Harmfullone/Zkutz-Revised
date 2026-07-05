@@ -213,6 +213,9 @@ class _ServicesScreenState extends State<ServicesScreen> {
                 if (result == true) _fetchServices();
               });
             },
+            onDelete: () {
+              _fetchServices();
+            },
           );
         },
       ),

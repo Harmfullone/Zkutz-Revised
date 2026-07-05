@@ -48,7 +48,11 @@ class ProfileButton extends StatelessWidget {
                 Text(title ?? "", style: mediumStyle.copyWith(fontSize: 16.sp)),
               ],
             ),
-            Icon(Icons.arrow_forward_ios_rounded, color: AppColors.white),
+            Icon(
+              Icons.arrow_forward_ios_rounded,
+              color: AppColors.white,
+              size: 16.sp,
+            ),
           ],
         ),
       ),

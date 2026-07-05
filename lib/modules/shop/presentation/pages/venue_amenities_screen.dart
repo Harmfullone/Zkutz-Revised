@@ -101,6 +101,7 @@ class _VenueAmenitiesScreenState extends State<VenueAmenitiesScreen> {
                           child: Text(
                             amenity,
                             style: normalTitleStyle.copyWith(
+                              fontSize: 14.sp,
                               color:
                                   isSelected
                                       ? AppColors.white

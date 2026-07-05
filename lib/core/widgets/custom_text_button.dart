@@ -27,6 +27,7 @@ class CustomTextButton extends StatelessWidget {
         style: normalTitleStyle.copyWith(
           color: textColor ?? AppColors.primary,
           fontWeight: FontWeight.w600,
+          fontSize: 14,
         ),
       ),
     );

@@ -8,75 +8,75 @@ class UserService {
   static final ApiService _api = ApiService();
 
   // /// Fetch latest user details and persist locally.
-  // static Future<UserModel?> fetchAndStoreUserDetails({
-  //   String? userId,
-  //   String? token,
-  // }) async {
-  //   try {
-  //     AppLogger.info('🔄 UserService.fetchAndStoreUserDetails() called');
+  static Future<UserModel?> fetchAndStoreUserDetails({
+    String? userId,
+    String? token,
+  }) async {
+    try {
+      AppLogger.info('🔄 UserService.fetchAndStoreUserDetails() called');
 
-  //     final id = userId ?? SharedPrefsService.getUserIdFromClaims();
-  //     final authToken = token ?? SharedPrefsService.getToken();
+      final id = userId ?? SharedPrefsService.getUserIdFromClaims();
+      final authToken = token ?? SharedPrefsService.getToken();
 
-  //     AppLogger.info('📋 User ID: $id');
-  //     AppLogger.info('📋 Auth Token exists: ${authToken != null}');
+      AppLogger.info('📋 User ID: $id');
+      AppLogger.info('📋 Auth Token exists: ${authToken != null}');
 
-  //     if (id == null || authToken == null) {
-  //       AppLogger.error('Cannot fetch user details – missing id or token');
-  //       return null;
-  //     }
+      if (id == null || authToken == null) {
+        AppLogger.error('Cannot fetch user details – missing id or token');
+        return null;
+      }
 
-  //     // Ensure auth header
-  //     _api.setAuthToken(authToken);
-  //     final path = '/user/$id/get-details';
+      // Ensure auth header
+      _api.setAuthToken(authToken);
+      final path = '/user/$id/get-details';
 
-  //     AppLogger.info('🚀 Making API call to: $path');
+      AppLogger.info('🚀 Making API call to: $path');
 
-  //     final response = await _api.get(path);
-  //     if (response.statusCode == 200) {
-  //       final data = response.data;
-  //       AppLogger.info('Raw API response data: $data');
+      final response = await _api.get(path);
+      if (response.statusCode == 200) {
+        final data = response.data;
+        AppLogger.info('Raw API response data: $data');
 
-  //       if (data is Map && data['Details'] is Map) {
-  //         final userMap = Map<String, dynamic>.from(data['Details']);
-  //         AppLogger.info('User details from API: $userMap');
-  //         AppLogger.info('Email from API: "${userMap['email']}"');
-  //         AppLogger.info('Mobile from API: "${userMap['mobile_number']}"');
+        if (data is Map && data['Details'] is Map) {
+          final userMap = Map<String, dynamic>.from(data['Details']);
+          AppLogger.info('User details from API: $userMap');
+          AppLogger.info('Email from API: "${userMap['email']}"');
+          AppLogger.info('Mobile from API: "${userMap['mobile_number']}"');
 
-  //         // Merge existing stored data (e.g., token) if present
-  //         final existing = SharedPrefsService.getUser();
-  //         AppLogger.info('Existing user before merge: ${existing?.toJson()}');
+          // Merge existing stored data (e.g., token) if present
+          final existing = SharedPrefsService.getUser();
+          AppLogger.info('Existing user before merge: ${existing?.toJson()}');
 
-  //         // Create user model from API data, preserving token from existing data
-  //         final merged = UserModel.fromJson(
-  //           userMap,
-  //         ).copyWith(token: existing?.token ?? authToken);
+          // Create user model from API data, preserving token from existing data
+          final merged = UserModel.fromJson(
+            userMap,
+          ).copyWith(token: existing?.token ?? authToken);
 
-  //         AppLogger.info('Merged user data: ${merged.toJson()}');
-  //         AppLogger.info('Final merged email: "${merged.email}"');
-  //         AppLogger.info('Final merged mobile: "${merged.mobileNumber}"');
+          AppLogger.info('Merged user data: ${merged.toJson()}');
+          AppLogger.info('Final merged email: "${merged.email}"');
+          AppLogger.info('Final merged mobile: "${merged.mobileNumber}"');
 
-  //         await SharedPrefsService.saveUser(merged);
-  //         AppLogger.info('User data saved to SharedPrefs');
+          await SharedPrefsService.saveUser(merged);
+          AppLogger.info('User data saved to SharedPrefs');
 
-  //         // Verify what was actually saved
-  //         final savedUser = SharedPrefsService.getUser();
-  //         AppLogger.info(
-  //           'Verification - Retrieved after save: ${savedUser?.toJson()}',
-  //         );
+          // Verify what was actually saved
+          final savedUser = SharedPrefsService.getUser();
+          AppLogger.info(
+            'Verification - Retrieved after save: ${savedUser?.toJson()}',
+          );
 
-  //         return merged;
-  //       }
-  //     }
-  //     return null;
-  //   } on DioException catch (e) {
-  //     AppLogger.error('Fetch user details Dio error', e);
-  //     return null;
-  //   } catch (e) {
-  //     AppLogger.error('Fetch user details error', e);
-  //     return null;
-  //   }
-  // }
+          return merged;
+        }
+      }
+      return null;
+    } on DioException catch (e) {
+      AppLogger.error('Fetch user details Dio error', e);
+      return null;
+    } catch (e) {
+      AppLogger.error('Fetch user details error', e);
+      return null;
+    }
+  }
 
   /// Update user profile (first_name, last_name, profile_picture)
   static Future<UserModel?> updateUserProfile({
@@ -89,10 +89,7 @@ class UserService {
     try {
       final id = userId ?? SharedPrefsService.getUserIdFromClaims();
       final authToken = token ?? SharedPrefsService.getToken();
-      if (id == null || authToken == null) {
-        AppLogger.error('Cannot update user – missing id or token');
-        return null;
-      }
+      if (id == null || authToken == null) return null;
       _api.setAuthToken(authToken);
 
       final formMap = <String, dynamic>{};
@@ -101,18 +98,26 @@ class UserService {
       if (profilePicture != null) formMap['profile_picture'] = profilePicture;
 
       final formData = FormData.fromMap(formMap);
-      // ✅ IMPORTANT: No 'api/' prefix
       final path = '/user/$id/profile/update';
-      final response = await _api.putMultipart(path, data: formData);
 
-      if (response.statusCode == 200) {
+      try {
+        final response = await _api.putMultipart(path, data: formData);
         _updateUserFromResponse(response.data);
         return SharedPrefsService.getUser();
+      } on DioException catch (e) {
+        // If 404 (profile not found), create it
+        if (e.response?.statusCode == 404) {
+          // return await createUserProfile(
+          //   userId: id,
+          //   token: authToken,
+          //   firstName: firstName,
+          //   lastName: lastName,
+          //   profilePicture: profilePicture,
+          // );
+          return null;
+        }
+        rethrow;
       }
-      return null;
-    } on DioException catch (e) {
-      AppLogger.error('Update user profile Dio error', e);
-      return null;
     } catch (e) {
       AppLogger.error('Update user profile error', e);
       return null;
